@@ -27,7 +27,7 @@ jobs:
       - name: Package lightweight release
         shell: pwsh
         run: |
-          $name = 'DKSynologyShareManager-v1.4.2-win-x64'
+          $name = 'DKSynologyShareManager-v1.4.3-win-x64'
           New-Item -ItemType Directory -Force -Path $name | Out-Null
           Copy-Item dist/DKSynologyShareManager.exe $name/
           Copy-Item README.md,LICENSE $name/
@@ -41,19 +41,17 @@ jobs:
       - name: Upload lightweight executable artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DKSynologyShareManager-v1.4.2-win-x64
-          path: DKSynologyShareManager-v1.4.2-win-x64.zip
+          name: DKSynologyShareManager-v1.4.3-win-x64
+          path: DKSynologyShareManager-v1.4.3-win-x64.zip
 
-      - name: Replace GitHub Release asset with lightweight version
-        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v1.4.2]')
+      - name: Publish verified Windows package
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v1.4.3]')
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $name = 'DKSynologyShareManager-v1.4.2-win-x64.zip'
-          gh release upload v1.4.2 $name --clobber
-          if ($LASTEXITCODE -ne 0) { throw 'Release asset upload failed.' }
-          gh release edit v1.4.2 --notes "Windows 10/11 x64 경량 배포판 (Framework-dependent 단일 EXE). .NET 10 Desktop Runtime (x64)이 필요합니다. 미설치 시 일반적으로 실행 호스트가 설치 안내를 표시하며, README에서 공식 설치 링크도 제공합니다. Synology DSM File Station 공유 링크 통합 관리 기능을 지원합니다. MIT License."
-          if ($LASTEXITCODE -ne 0) { throw 'Release notes update failed.' }
-          gh release view v1.4.2 --json assets,url
+          $name = 'DKSynologyShareManager-v1.4.3-win-x64.zip'
+          gh release create v1.4.3 $name --target $env:GITHUB_SHA --title "DK Synology Share Manager v1.4.3" --notes "공유 링크 생성 후 상세 조회에 실패하면 같은 ID로 조회만 재시도합니다. 창을 닫으면 목록을 새로고칩니다. Windows x64, .NET 10 Desktop Runtime이 필요합니다."
+          if ($LASTEXITCODE -ne 0) { throw 'Release creation failed.' }
+          gh release view v1.4.3 --json assets,url
           if ($LASTEXITCODE -ne 0) { throw 'Release verification failed.' }

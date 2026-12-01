@@ -5,7 +5,7 @@
   <Grid Margin="22">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <TextBlock x:Name="HeaderText" Text="공유 링크 생성" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource AccentDarkBrush}"/>
-    <StackPanel Grid.Row="1" Margin="0,14,0,0">
+    <StackPanel x:Name="EditorFields" Grid.Row="1" Margin="0,14,0,0">
       <TextBlock Text="NAS 파일·폴더 경로" Margin="0,0,0,5"/>
       <DockPanel>
         <Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="NAS 탐색..." Margin="8,0,0,0" Click="Browse_Click"/>
@@ -43,7 +43,7 @@
     </StackPanel>
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
       <Button x:Name="SaveButton" Style="{StaticResource PrimaryButtonStyle}" Content="저장" Click="Save_Click"/>
-      <Button Content="취소" Click="Cancel_Click" Margin="0"/>
+      <Button x:Name="CancelButton" Content="취소" Click="Cancel_Click" Margin="0"/>
     </StackPanel>
   </Grid>
 </Window>

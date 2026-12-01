@@ -290,7 +290,7 @@ public partial class MainWindow : Window
     {
         if (!_client.IsConnected || _busy) return;
         var dialog = new LinkEditorWindow(_client) { Owner = this };
-        if (dialog.ShowDialog() == true) await BusyAsync(() => LoadAsync());
+        if (dialog.ShowDialog() == true || dialog.LinkCreated) await BusyAsync(() => LoadAsync());
     }
 
     private async void Edit_Click(object sender, RoutedEventArgs e)

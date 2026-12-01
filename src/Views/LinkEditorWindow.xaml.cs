@@ -9,6 +9,8 @@ public partial class LinkEditorWindow : Window
 {
     private readonly DsmApiClient _client;
     private readonly SharingLink? _original;
+    private string? _createdId;
+    public bool LinkCreated => _createdId is not null;
     public LinkEditorWindow(DsmApiClient client, SharingLink? original = null)
     {
         InitializeComponent();
@@ -76,19 +78,45 @@ public partial class LinkEditorWindow : Window
             MessageBox.Show("비밀번호는 1~16자로 입력하세요."); return;
         }
         SaveButton.IsEnabled = false;
+        CancelButton.IsEnabled = false;
+        EditorFields.IsEnabled = false;
         try
         {
             SharingLink result;
             if (_original == null)
-                result = await _client.CreateLinkAsync(PathInput.Text, action == PasswordAction.Change ? PasswordInput.Password : null, available, expires);
+            {
+                _createdId ??= await _client.CreateLinkAsync(PathInput.Text,
+                    action == PasswordAction.Change ? PasswordInput.Password : null, available, expires);
+                result = await _client.GetLinkAsync(_createdId);
+                if (result.Id != _createdId || string.IsNullOrWhiteSpace(result.Url))
+                    throw new InvalidOperationException("생성된 링크의 ID 또는 URL을 확인할 수 없습니다.");
+            }
             else
                 result = await _client.EditLinkAsync(_original, action, PasswordInput.Password, available, expires);
             if (_original == null)
                 MessageBox.Show("공유 링크를 생성했습니다.\n\n" + result.Url, "완료");
             DialogResult = true;
         }
+        catch (Exception ex) when (LinkCreated)
+        {
+            HeaderText.Text = "링크 생성 완료 · 상세 조회 필요";
+            SaveButton.Content = "상세 조회 재시도";
+            CancelButton.Content = "닫기";
+            MessageBox.Show("공유 링크는 이미 생성됐습니다. 상세 조회를 다시 시도하거나 창을 닫아 목록을 확인하세요.\n\n" + ex.Message,
+                "공유 링크 상세 조회 실패", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
         catch (Exception ex) { MessageBox.Show(ex.Message, "공유 링크 저장 실패", MessageBoxButton.OK, MessageBoxImage.Error); }
-        finally { SaveButton.IsEnabled = true; }
+        finally
+        {
+            SaveButton.IsEnabled = true;
+            CancelButton.IsEnabled = true;
+            EditorFields.IsEnabled = !LinkCreated;
+        }
+    }
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (!SaveButton.IsEnabled && DialogResult != true) e.Cancel = true;
+        base.OnClosing(e);
     }
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 }

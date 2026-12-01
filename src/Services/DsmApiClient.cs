@@ -123,7 +123,7 @@ public sealed class DsmApiClient : IDisposable
         return SharingLink.FromJson(json);
     }
 
-    public async Task<SharingLink> CreateLinkAsync(string path, string? password, DateTime? available, DateTime? expires)
+    public async Task<string> CreateLinkAsync(string path, string? password, DateTime? available, DateTime? expires)
     {
         var parameters = new Dictionary<string, string> { ["path"] = JsonSerializer.Serialize(path) };
         if (!string.IsNullOrEmpty(password)) parameters["password"] = JsonSerializer.Serialize(password);
@@ -137,8 +137,7 @@ public sealed class DsmApiClient : IDisposable
             throw new InvalidOperationException($"공유 링크 생성 실패: DSM 코드 {err.GetInt32()}");
         var id = item.GetProperty("id").GetString();
         if (string.IsNullOrEmpty(id)) throw new InvalidOperationException("DSM이 생성된 링크 ID를 반환하지 않았습니다.");
-        try { return await GetLinkAsync(id); }
-        catch (Exception ex) { throw new InvalidOperationException("공유 링크는 생성됐지만 상세 확인에 실패했습니다. 다시 생성하지 말고 목록을 새로고침하세요.", ex); }
+        return id;
     }
 
     public async Task<SharingLink> EditLinkAsync(SharingLink original, PasswordAction passwordAction, string? newPassword,
